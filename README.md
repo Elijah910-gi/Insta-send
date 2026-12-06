@@ -2,29 +2,37 @@
 
 Cross-device file sharing for Android, iPhone, Windows and Mac through a browser.
 
-## Current status
-The first frontend foundation is in place. The current pairing-code flow is a UI prototype; it does **not** yet establish a live peer connection or transfer files.
-
-## Stack
-- Next.js + TypeScript
-- React
-- WebRTC DataChannel for planned peer-to-peer file transfer
-- Socket.IO signalling service (to be deployed separately)
-- Vercel for the web frontend
+## Apps
+- `/`: Next.js web client.
+- `/server`: persistent Socket.IO signalling service.
+- WebRTC DataChannel: direct encrypted peer-to-peer file transport.
 
 ## Run locally
+
+Terminal 1 — web client:
 ```bash
 npm install
 npm run dev
 ```
-Open http://localhost:3000.
 
-## Roadmap
-1. Add a persistent Socket.IO signalling service and room lifecycle.
-2. Implement WebRTC offer/answer and ICE candidate exchange.
-3. Transfer files in chunks over a DataChannel with progress and cancellation.
-4. Add connection recovery and TURN relay configuration for restrictive networks.
-5. Deploy the frontend and signalling service over HTTPS/WSS.
+Terminal 2 — signalling server:
+```bash
+cd server
+npm install
+npm run dev
+```
 
-## Security notes
-WebRTC data channels use DTLS encryption. A production deployment must use HTTPS/WSS, validate room membership, expire unused rooms, enforce file and message limits, and configure TURN credentials securely. The signalling server coordinates peers; it should not store transferred files.
+The client defaults to `http://localhost:4000`. Set `NEXT_PUBLIC_SIGNALING_URL` to the deployed signalling server URL for production.
+
+## Deploy
+Deploy the Next.js app to Vercel. Deploy the `server` directory as a persistent Node.js service (for example, Render, Railway or Fly.io), with `ALLOWED_ORIGINS` set to the exact deployed frontend origin(s), comma-separated. Set `NEXT_PUBLIC_SIGNALING_URL` in Vercel to the signalling service's HTTPS URL, then redeploy.
+
+## Network connectivity
+The client uses public STUN servers for ICE discovery. Some networks require a TURN relay; configure your own TURN credentials in the client before relying on transfers across restrictive networks. TURN relays encrypted WebRTC packets; the signalling server does not receive file contents.
+
+## Security and current limitations
+- WebRTC data channels are protected by DTLS encryption.
+- Pairing codes expire after 30 minutes and allow one receiver.
+- Use HTTPS/WSS in production.
+- Add rate limiting, abuse controls, file-size policy, and authenticated/short-lived TURN credentials before public launch.
+- This is an initial implementation, not yet production-hardened.
