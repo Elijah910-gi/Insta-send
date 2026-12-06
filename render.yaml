@@ -2,6 +2,7 @@ services:
   - type: web
     name: insta-send-signalling
     runtime: node
+    plan: free
     rootDir: server
     buildCommand: npm install && npm run build
     startCommand: npm start
